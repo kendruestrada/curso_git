@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Diseño · Cursos Técnicos</title>
+
+<!-- Google Fonts: JetBrains Mono + Playfair Display + DM Sans -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,500;0,700;1,400&family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   VARIABLES DEL SISTEMA — edita aquí para cambiar el tema
+   ═══════════════════════════════════════════════════════════════ */
+:root {
+  /* Paleta principal */
+  --bg-deep:       #090d14;
+  --bg-surface:    #0f1623;
+  --bg-card:       #141d2e;
+  --bg-elevated:   #1a2540;
+
+  /* Acentos */
+  --accent-green:  #00ff88;
+  --accent-blue:   #3a8bff;
+  --accent-cyan:   #00d4ff;
+  --accent-amber:  #ffb830;
+  --accent-red:    #ff4757;
+
+  /* Tipografía */
+  --col-text:      #e8edf5;
+  --col-muted:     #6b7a99;
+  --col-dim:       #3a4560;
+
+  /* Fuentes */
+  --font-display:  'Playfair Display', Georgia, serif;
+  --font-mono:     'JetBrains Mono', 'Courier New', monospace;
+  --font-body:     'DM Sans', system-ui, sans-serif;
+
+  /* Espaciado */
+  --slide-w:       1280px;
+  --slide-h:       720px;
+  --pad:           60px;
+
+  /* Efectos */
+  --glow-green:    0 0 20px rgba(0, 255, 136, 0.35);
+  --glow-blue:     0 0 20px rgba(58, 139, 255, 0.35);
+  --line:          1px solid rgba(255,255,255,0.06);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RESET & BASE
+   ═══════════════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #060a10;
+  font-family: var(--font-body);
+  color: var(--col-text);
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 60px;
+  align-items: center;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SLIDE — contenedor base de cada diapositiva
+   ═══════════════════════════════════════════════════════════════ */
+.slide {
+  width: 100vw;
+  height: 100vh;
+  position: absolute;
+  top: 0;
+  left: 0;
+
+  background: var(--bg-deep);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(58, 139, 255, 0.12);
+
+  /* Grano de ruido sutil como textura */
+  isolation: isolate;
+  display: none; /* Las slides inician ocultas, se muestra la activa con JS */
+}
+
+/* Textura de ruido via pseudo-elemento */
+.slide::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  background-size: 200px;
+  opacity: 0.4;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Línea decorativa izquierda (identidad visual) */
+.slide::after {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: linear-gradient(to bottom, var(--accent-blue), var(--accent-green), transparent);
+}
+
+.slide > * { position: relative; z-index: 1;  }
+
+/* ── Layout interno de la slide ─────────────────────── */
+.slide-inner {
+  padding: var(--pad);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Header de slide (número + sección) ─────────────── */
+.slide-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 48px;
+}
+
+.slide-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent-green);
+  letter-spacing: 0.15em;
+  opacity: 0.6;
+}
+
+.slide-section {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--col-muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   TIPOGRAFÍA — Títulos, subtítulos, body, código
+   ══════════════════════════════════════════════════════════════ */
+
+/* Título principal de sección */
+.title-hero {
+  font-family: var(--font-display);
+  font-size: 72px;
+  font-weight: 900;
+  line-height: 1.0;
+  letter-spacing: -0.02em;
+  color: var(--col-text);
+}
+
+.title-hero .highlight {
+  color: var(--accent-green);
+  font-style: italic;
+}
+
+/* Título de contenido */
+.title-main {
+  font-family: var(--font-display);
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+/* Subtítulo */
+.subtitle {
+  font-family: var(--font-body);
+  font-size: 20px;
+  font-weight: 300;
+  color: var(--col-muted);
+  letter-spacing: 0.02em;
+  margin-top: 12px;
+}
+
+/* Texto del cuerpo */
+.body-text {
+  font-family: var(--font-body);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.7;
+  color: rgba(232, 237, 245, 0.85);
+}
+
+/* Label estilo terminal */
+.label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--accent-cyan);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.label::before {
+  content: '//';
+  color: var(--col-dim);
+}
+
+/* Código inline */
+code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  color: var(--accent-green);
+  background: rgba(0, 255, 136, 0.07);
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 255, 136, 0.15);
+}
+
+/* Bloque de código */
+.code-block {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.7;
+  background: rgba(0, 0, 0, 0.5);
+  border: var(--line);
+  border-left: 3px solid var(--accent-blue);
+  padding: 20px 24px;
+  border-radius: 0 8px 8px 0;
+  color: var(--col-text);
+  overflow: hidden;
+}
+
+.code-block .kw  { color: #a78bfa; }   /* keyword */
+.code-block .fn  { color: var(--accent-cyan); }   /* función */
+.code-block .str { color: var(--accent-amber); }  /* string */
+.code-block .cm  { color: var(--col-muted); font-style: italic; } /* comentario */
+.code-block .num { color: var(--accent-red); }   /* número */
+
+/* ══════════════════════════════════════════════════════════════
+   CAJAS DE CONTENIDO
+   ══════════════════════════════════════════════════════════════ */
+
+/* Caja info — informativa neutral */
+.box {
+  background: var(--bg-card);
+  border: var(--line);
+  border-radius: 12px;
+  padding: 24px 28px;
+}
+
+.box-info {
+  border-left: 3px solid var(--accent-blue);
+  background: rgba(58, 139, 255, 0.05);
+}
+
+.box-success {
+  border-left: 3px solid var(--accent-green);
+  background: rgba(0, 255, 136, 0.04);
+}
+
+.box-warn {
+  border-left: 3px solid var(--accent-amber);
+  background: rgba(255, 184, 48, 0.04);
+}
+
+.box-danger {
+  border-left: 3px solid var(--accent-red);
+  background: rgba(255, 71, 87, 0.05);
+}
+
+.box-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  margin-bottom: 10px;
+}
+
+.box-info .box-title   { color: var(--accent-blue); }
+.box-success .box-title{ color: var(--accent-green); }
+.box-warn .box-title   { color: var(--accent-amber); }
+.box-danger .box-title { color: var(--accent-red); }
+
+/* Tarjeta de concepto */
+.card {
+  background: var(--bg-card);
+  border: var(--line);
+  border-radius: 16px;
+  padding: 32px;
+  transition: border-color 0.3s;
+  cursor: default;
+}
+
+.card:hover {
+  border-color: rgba(58, 139, 255, 0.3);
+  box-shadow: var(--glow-blue);
+}
+
+/* Grid de cards */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+/* Lista con punto de terminal */
+.list-tech {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.list-tech li {
+  font-family: var(--font-body);
+  font-size: 17px;
+  color: rgba(232, 237, 245, 0.85);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: var(--line);
+}
+
+.list-tech li::before {
+  content: '▸';
+  color: var(--accent-green);
+  font-size: 14px;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   ICONOS SVG (inline, usa fill="currentColor")
+   ══════════════════════════════════════════════════════════════ */
+.icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  flex-shrink: 0;
+}
+
+.icon-wrap svg { display: block; }
+
+/* Tamaños */
+.icon-sm  { width: 36px;  height: 36px;  border-radius: 10px; }
+.icon-md  { width: 56px;  height: 56px;  border-radius: 14px; }
+.icon-lg  { width: 80px;  height: 80px;  border-radius: 20px; }
+.icon-xl  { width: 110px; height: 110px; border-radius: 26px; }
+
+/* Colores */
+.icon-blue   { background: rgba(58,139,255,0.12); color: var(--accent-blue); }
+.icon-green  { background: rgba(0,255,136,0.10);  color: var(--accent-green); }
+.icon-amber  { background: rgba(255,184,48,0.10); color: var(--accent-amber); }
+.icon-red    { background: rgba(255,71,87,0.10);  color: var(--accent-red); }
+.icon-cyan   { background: rgba(0,212,255,0.10);  color: var(--accent-cyan); }
+
+/* ══════════════════════════════════════════════════════════════
+   DIAGRAMAS — flechas, conectores, flujos
+   ══════════════════════════════════════════════════════════════ */
+.diagram {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+/* Nodo de diagrama */
+.d-node {
+  background: var(--bg-elevated);
+  border: 1px solid rgba(58, 139, 255, 0.25);
+  border-radius: 12px;
+  padding: 16px 24px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--col-text);
+  text-align: center;
+  min-width: 120px;
+  position: relative;
+  transition: all 0.3s;
+}
+
+.d-node:hover {
+  border-color: var(--accent-blue);
+  box-shadow: var(--glow-blue);
+}
+
+.d-node.active {
+  border-color: var(--accent-green);
+  color: var(--accent-green);
+  box-shadow: var(--glow-green);
+}
+
+/* Flecha horizontal */
+.d-arrow {
+  display: flex;
+  align-items: center;
+  color: var(--col-dim);
+  padding: 0 4px;
+  flex-shrink: 0;
+}
+
+.d-arrow svg { display: block; }
+
+/* Flecha con etiqueta */
+.d-arrow-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+}
+
+.d-arrow-label span {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--col-muted);
+  letter-spacing: 0.1em;
+}
+
+/* Diagrama vertical */
+.diagram-vertical {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+
+.d-arrow-down {
+  display: flex;
+  align-items: center;
+  padding: 4px 20px;
+  color: var(--col-dim);
+}
+
+/* Stack / capas */
+.stack {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 3px;
+}
+
+.stack-layer {
+  padding: 14px 24px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 8px;
+  transition: transform 0.2s;
+}
+
+.stack-layer:hover { transform: translateX(6px); }
+
+.layer-1 { background: rgba(58, 139, 255, 0.15); border-left: 3px solid var(--accent-blue); color: var(--accent-blue); }
+.layer-2 { background: rgba(0, 212, 255, 0.12);  border-left: 3px solid var(--accent-cyan); color: var(--accent-cyan); }
+.layer-3 { background: rgba(0, 255, 136, 0.10);  border-left: 3px solid var(--accent-green); color: var(--accent-green); }
+.layer-4 { background: rgba(255, 184, 48, 0.10); border-left: 3px solid var(--accent-amber); color: var(--accent-amber); }
+
+/* Badge / etiqueta */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 100px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.badge-blue   { background: rgba(58,139,255,0.15); color: var(--accent-blue); border: 1px solid rgba(58,139,255,0.25); }
+.badge-green  { background: rgba(0,255,136,0.10);  color: var(--accent-green); border: 1px solid rgba(0,255,136,0.2); }
+.badge-amber  { background: rgba(255,184,48,0.10); color: var(--accent-amber); border: 1px solid rgba(255,184,48,0.2); }
+
+/* Línea decorativa separadora */
+.divider {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(to right, var(--accent-blue), transparent);
+  margin: 28px 0;
+  opacity: 0.25;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   BARRA INFERIOR (footer de la slide)
+   ══════════════════════════════════════════════════════════════ */
+.slide-footer {
+  padding: 14px var(--pad);
+  border-top: var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(0,0,0,0.2);
+}
+
+.footer-brand {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--col-dim);
+  letter-spacing: 0.08em;
+}
+
+.footer-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.footer-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--col-dim);
+}
+
+.footer-dot.active {
+  background: var(--accent-green);
+  box-shadow: 0 0 6px var(--accent-green);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   ANIMACIONES DE ENTRADA — agrega .anim-* al elemento
+   Usa .reveal para activar con JS: el.classList.add('reveal')
+   ══════════════════════════════════════════════════════════════ */
+
+/* Estado inicial: invisible hasta revelar */
+[class*="anim-"] {
+  opacity: 0;
+}
+
+[class*="anim-"].reveal {
+  opacity: 1;
+}
+
+/* —— Crecer desde el centro (scale up) —— */
+@keyframes scaleUp {
+  from { opacity: 0; transform: scale(0.4); }
+  60%  { transform: scale(1.08); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.anim-scale.reveal {
+  animation: scaleUp 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+/* —— Aparecer desde la izquierda —— */
+@keyframes slideLeft {
+  from { opacity: 0; transform: translateX(-60px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.anim-from-left.reveal {
+  animation: slideLeft 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+/* —— Aparecer desde la derecha —— */
+@keyframes slideRight {
+  from { opacity: 0; transform: translateX(60px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.anim-from-right.reveal {
+  animation: slideRight 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+/* —— Caer desde arriba —— */
+@keyframes dropDown {
+  from { opacity: 0; transform: translateY(-50px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.anim-drop.reveal {
+  animation: dropDown 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* —— Subir desde abajo —— */
+@keyframes riseUp {
+  from { opacity: 0; transform: translateY(50px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.anim-rise.reveal {
+  animation: riseUp 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+/* —— Fade simple —— */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.anim-fade.reveal {
+  animation: fadeIn 0.6s ease forwards;
+}
+
+/* —— Parpadeo de terminal (typewriter feel) —— */
+@keyframes blink {
+  from { opacity: 0; transform: scale(0.95); }
+  40%  { opacity: 1; transform: scale(1.02); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.anim-blink.reveal {
+  animation: blink 0.3s steps(2, end) forwards;
+}
+
+/* —— Rotación + escala (para iconos que entran girando) —— */
+@keyframes spinScale {
+  from { opacity: 0; transform: scale(0) rotate(-180deg); }
+  to   { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+.anim-spin.reveal {
+  animation: spinScale 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+/* —— Delays encadenados (úsalos en hijos para stagger) —— */
+.delay-1 { animation-delay: 0.1s; }
+.delay-2 { animation-delay: 0.2s; }
+.delay-3 { animation-delay: 0.35s; }
+.delay-4 { animation-delay: 0.5s; }
+.delay-5 { animation-delay: 0.65s; }
+.delay-6 { animation-delay: 0.8s; }
+
+/* ══════════════════════════════════════════════════════════════
+   ELEMENTO ESPECIAL: número gigante de fondo
+   ══════════════════════════════════════════════════════════════ */
+.bg-number {
+  position: absolute;
+  right: -20px;
+  bottom: -40px;
+  font-family: var(--font-display);
+  font-size: 300px;
+  font-weight: 900;
+  color: rgba(255,255,255,0.018);
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+/* Punto de acento (decorativo) */
+.accent-dot {
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent-green);
+  box-shadow: var(--glow-green);
+  vertical-align: middle;
+  margin-right: 6px;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   UTILIDADES DE LAYOUT
+   ══════════════════════════════════════════════════════════════ */
+.flex        { display: flex; }
+.flex-col    { flex-direction: column; }
+.items-center{ align-items: center; }
+.gap-sm      { gap: 12px; }
+.gap-md      { gap: 24px; }
+.gap-lg      { gap: 40px; }
+.mt-sm       { margin-top: 12px; }
+.mt-md       { margin-top: 24px; }
+.mt-lg       { margin-top: 40px; }
+.flex-1      { flex: 1; }
+.text-center { text-align: center; }
+
+/* ══════════════════════════════════════════════════════════════
+   ETIQUETA DE DEMO (solo para este archivo de referencia)
+   ══════════════════════════════════════════════════════════════ */
+.demo-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--col-muted);
+  text-align: center;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+</style>
+</head>
+<body>
+
+<!-- ┌─────────────────────────────────────────────────────────────┐
+     │  SLIDE 1 · PORTADA / HERO                                   │
+     └─────────────────────────────────────────────────────────────┘ -->
+<div class="demo-label">── SLIDE TIPO: PORTADA / HERO ──</div>
+<div class="slide">
+  <div class="bg-number">01</div>
+  <div class="slide-inner" style="justify-content: center; min-height: var(--slide-h);">
+
+    <div class="label anim-from-left reveal" style="margin-bottom: 20px;">
+      Módulo 3 · Sistemas Distribuidos
+    </div>
+
+    <h1 class="title-hero anim-rise reveal delay-1">
+      Consenso &amp;<br><span class="highlight">Tolerancia</span><br>a Fallos
+    </h1>
+
+    <p class="subtitle anim-fade reveal delay-2" style="margin-top: 20px; max-width: 540px;">
+      Cómo los sistemas distribuidos alcanzan acuerdo cuando los nodos pueden fallar,
+      mentir o perder mensajes.
+    </p>
+
+    <div class="flex items-center gap-sm anim-rise reveal delay-3" style="margin-top: 40px;">
+      <span class="badge badge-blue">CAP Theorem</span>
+      <span class="badge badge-green">Paxos / Raft</span>
+      <span class="badge badge-amber">Byzantine Faults</span>
+    </div>
+  </div>
+
+  <div class="slide-footer">
+    <span class="footer-brand">CS · Arquitecturas Avanzadas</span>
+    <div class="footer-dots">
+      <div class="footer-dot active"></div>
+      <div class="footer-dot"></div>
+      <div class="footer-dot"></div>
+      <div class="footer-dot"></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ┌─────────────────────────────────────────────────────────────┐
+     │  SLIDE 2 · CONTENIDO CON CAJAS                              │
+     └─────────────────────────────────────────────────────────────┘ -->
+<div class="demo-label">── SLIDE TIPO: CAJAS DE CONTENIDO ──</div>
+<div class="slide">
+  <div class="slide-inner">
+    <div class="slide-header">
+      <span class="slide-num">// 02</span>
+      <span class="slide-section">Conceptos Clave</span>
+    </div>
+
+    <h2 class="title-main anim-from-left reveal" style="margin-bottom: 32px;">
+      El Teorema <span style="color: var(--accent-cyan);">CAP</span>
+    </h2>
+
+    <div class="grid-3">
+      <!-- Consistency -->
+      <div class="box box-blue anim-rise reveal delay-1"
+           style="border-left: 3px solid var(--accent-blue); background: rgba(58,139,255,0.05);">
+        <div class="box-title" style="color: var(--accent-blue);">CONSISTENCY</div>
+        <p class="body-text" style="font-size: 16px; margin-top: 8px;">
+          Todos los nodos ven los mismos datos al mismo tiempo, sin importar qué nodo recibe
+          la petición.
+        </p>
+        <div style="margin-top: 16px;">
+          <code>C</code> en CAP
+        </div>
+      </div>
+
+      <!-- Availability -->
+      <div class="box anim-rise reveal delay-2"
+           style="border-left: 3px solid var(--accent-green); background: rgba(0,255,136,0.04);">
+        <div class="box-title" style="color: var(--accent-green);">AVAILABILITY</div>
+        <p class="body-text" style="font-size: 16px; margin-top: 8px;">
+          Cada petición recibe respuesta (sin garantía de que sea la última versión).
+        </p>
+        <div style="margin-top: 16px;">
+          <code>A</code> en CAP
+        </div>
+      </div>
+
+      <!-- Partition Tolerance -->
+      <div class="box anim-rise reveal delay-3"
+           style="border-left: 3px solid var(--accent-amber); background: rgba(255,184,48,0.04);">
+        <div class="box-title" style="color: var(--accent-amber);">PARTITION TOLERANCE</div>
+        <p class="body-text" style="font-size: 16px; margin-top: 8px;">
+          El sistema sigue funcionando aunque se pierda comunicación entre nodos.
+        </p>
+        <div style="margin-top: 16px;">
+          <code>P</code> en CAP
+        </div>
+      </div>
+    </div>
+
+    <div class="box box-danger anim-fade reveal delay-4" style="margin-top: 24px;">
+      <div class="box-title">⚠ La restricción fundamental</div>
+      <p class="body-text" style="font-size: 16px;">
+        Solo puedes garantizar <strong>2 de los 3</strong> propiedades simultáneamente.
+        En presencia de una partición de red, debes elegir entre <code>C</code> o <code>A</code>.
+      </p>
+    </div>
+  </div>
+
+  <div class="slide-footer">
+    <span class="footer-brand">CS · Arquitecturas Avanzadas</span>
+    <div class="footer-dots">
+      <div class="footer-dot"></div>
+      <div class="footer-dot active"></div>
+      <div class="footer-dot"></div>
+      <div class="footer-dot"></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ┌─────────────────────────────────────────────────────────────┐
+     │  SLIDE 3 · DIAGRAMA DE FLUJO                                │
+     └─────────────────────────────────────────────────────────────┘ -->
+<div class="demo-label">── SLIDE TIPO: DIAGRAMA DE FLUJO ──</div>
+<div class="slide">
+  <div class="slide-inner">
+    <div class="slide-header">
+      <span class="slide-num">// 03</span>
+      <span class="slide-section">Algoritmo Raft</span>
+    </div>
+
+    <h2 class="title-main anim-from-left reveal" style="margin-bottom: 40px;">
+      Elección de <span style="color: var(--accent-green);">Líder</span>
+    </h2>
+
+    <!-- Diagrama horizontal -->
+    <div class="diagram anim-rise reveal delay-1" style="justify-content: center; gap: 0; flex-wrap: nowrap;">
+      <div class="d-node active">
+        <div style="font-size:10px; color: var(--col-muted); margin-bottom:6px;">ESTADO</div>
+        Follower
+      </div>
+
+      <div class="d-arrow-label">
+        <svg width="60" height="2"><line x1="0" y1="1" x2="60" y2="1" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5,3"/></svg>
+        <span>timeout</span>
+        <!-- flecha derecha -->
+        <svg width="60" height="16" style="margin-top:-22px">
+          <line x1="0" y1="8" x2="50" y2="8" stroke="var(--col-dim)" stroke-width="1.5"/>
+          <polyline points="44,3 56,8 44,13" fill="none" stroke="var(--col-dim)" stroke-width="1.5"/>
+        </svg>
+      </div>
+
+      <div class="d-node">
+        <div style="font-size:10px; color: var(--col-muted); margin-bottom:6px;">ESTADO</div>
+        Candidate
+      </div>
+
+      <div class="d-arrow-label">
+        <svg width="60" height="2"><line x1="0" y1="1" x2="60" y2="1" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5,3"/></svg>
+        <span>mayoría</span>
+        <svg width="60" height="16" style="margin-top:-22px">
+          <line x1="0" y1="8" x2="50" y2="8" stroke="var(--col-dim)" stroke-width="1.5"/>
+          <polyline points="44,3 56,8 44,13" fill="none" stroke="var(--col-dim)" stroke-width="1.5"/>
+        </svg>
+      </div>
+
+      <div class="d-node" style="border-color: rgba(0,255,136,0.5); color: var(--accent-green);">
+        <div style="font-size:10px; margin-bottom:6px;">ESTADO</div>
+        Leader
+        <div style="margin-top:6px;">
+          <span class="accent-dot"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stack de capas: TCP/IP como ejemplo de stack -->
+    <div style="margin-top: 44px;">
+      <div class="label anim-fade reveal delay-2" style="margin-bottom: 16px;">Capas del Stack (ejemplo)</div>
+      <div class="stack anim-rise reveal delay-3">
+        <div class="stack-layer layer-1">Aplicación — Raft Consensus Layer</div>
+        <div class="stack-layer layer-2">Transporte — gRPC / HTTP/2</div>
+        <div class="stack-layer layer-3">Red — IP Overlay</div>
+        <div class="stack-layer layer-4">Físico — Red subyacente</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-footer">
+    <span class="footer-brand">CS · Arquitecturas Avanzadas</span>
+    <div class="footer-dots">
+      <div class="footer-dot"></div>
+      <div class="footer-dot"></div>
+      <div class="footer-dot"></div>
+      <div class="footer-dot active"></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ┌─────────────────────────────────────────────────────────────┐
+     │  SLIDE 4 · ICONOS + LISTA                                   │
+     └─────────────────────────────────────────────────────────────┘ -->
+<div class="demo-label">── SLIDE TIPO: ICONOS + LISTA ──</div>
+<div class="slide">
+  <div class="slide-inner">
+    <div class="slide-header">
+      <span class="slide-num">// 04</span>
+      <span class="slide-section">Herramientas</span>
+    </div>
+
+    <div class="flex gap-lg" style="flex: 1; align-items: flex-start;">
+
+      <!-- Columna izquierda: título + lista -->
+      <div style="flex: 1.2;">
+        <h2 class="title-main anim-from-left reveal" style="margin-bottom: 8px;">
+          Implementaciones<br><span style="color: var(--accent-blue);">Reales</span>
+        </h2>
+        <p class="subtitle anim-fade reveal delay-1">Sistemas que usan consenso distribuido en producción</p>
+
+        <div class="divider anim-fade reveal delay-2"></div>
+
+        <ul class="list-tech anim-rise reveal delay-2">
+          <li><strong style="color: var(--col-text);">etcd</strong> &nbsp;— coordinación de configuración en Kubernetes</li>
+          <li><strong style="color: var(--col-text);">Apache ZooKeeper</strong> &nbsp;— liderazgo y sincronización</li>
+          <li><strong style="color: var(--col-text);">CockroachDB</strong> &nbsp;— Raft para replicación de rangos</li>
+          <li><strong style="color: var(--col-text);">HashiCorp Consul</strong> &nbsp;— service mesh con Raft</li>
+        </ul>
+      </div>
+
+      <!-- Columna derecha: iconos -->
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 20px; align-items: flex-start; padding-top: 60px;">
+
+        <div class="flex items-center gap-md anim-scale reveal delay-2">
+          <div class="icon-wrap icon-md icon-green">
+            <!-- Ícono: nodo de red -->
+            <svg width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M12 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM3 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM19 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>
+              <path stroke-dasharray="3 2" d="M5 12h4M15 12h4M12 5v4M12 15v4"/>
+            </svg>
+          </div>
+          <div>
+            <div class="label" style="margin-bottom:4px;">Nodo</div>
+            <div class="body-text" style="font-size:15px;">Instancia con voto en el quórum</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-md anim-scale reveal delay-3">
+          <div class="icon-wrap icon-md icon-blue">
+            <!-- Ícono: servidor / base de datos -->
+            <svg width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <rect x="3" y="4" width="18" height="6" rx="2"/>
+              <rect x="3" y="14" width="18" height="6" rx="2"/>
+              <circle cx="7" cy="7" r="1" fill="currentColor"/>
+              <circle cx="7" cy="17" r="1" fill="currentColor"/>
+            </svg>
+          </div>
+          <div>
+            <div class="label" style="margin-bottom:4px;">Líder</div>
+            <div class="body-text" style="font-size:15px;">Acepta escrituras y las replica</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-md anim-scale reveal delay-4">
+          <div class="icon-wrap icon-md icon-amber">
+            <!-- Ícono: sincronización -->
+            <svg width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path d="M4 12a8 8 0 0 1 14.93-4H15m4 0V4M20 12a8 8 0 0 1-14.93 4H9m-5 0v4"/>
+            </svg>
+          </div>
+          <div>
+            <div class="label" style="margin-bottom:4px;">Log Replication</div>
+            <div class="body-text" style="font-size:15px;">Entradas confirmadas por mayoría</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="slide-footer">
+    <span class="footer-brand">CS · Arquitecturas Avanzadas</span>
+    <div class="footer-dots">
+      <div class="footer-dot"></div>
+      <div class="footer-dot"></div>
+      <div class="footer-dot"></div>
+      <div class="footer-dot active"></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ┌─────────────────────────────────────────────────────────────┐
+     │  SLIDE 5 · CÓDIGO                                           │
+     └─────────────────────────────────────────────────────────────┘ -->
+<div class="demo-label">── SLIDE TIPO: CÓDIGO ──</div>
+<div class="slide">
+  <div class="slide-inner">
+    <div class="slide-header">
+      <span class="slide-num">// 05</span>
+      <span class="slide-section">Implementación</span>
+    </div>
+
+    <div class="flex gap-lg" style="flex: 1; align-items: flex-start;">
+      <div style="flex: 1;">
+        <h2 class="title-main anim-from-left reveal" style="margin-bottom: 8px; font-size: 38px;">
+          Votación en <span style="color: var(--accent-green);">Python</span>
+        </h2>
+        <p class="subtitle anim-fade reveal delay-1">Pseudocódigo simplificado del proceso de RequestVote</p>
+
+        <div class="box box-info anim-rise reveal delay-2" style="margin-top: 28px;">
+          <div class="box-title">¿Cuándo votar a favor?</div>
+          <ul class="list-tech" style="margin-top: 8px;">
+            <li>El término del candidato ≥ término actual</li>
+            <li>No has votado aún en este término</li>
+            <li>El log del candidato está al menos tan actualizado</li>
+          </ul>
+        </div>
+      </div>
+
+      <div style="flex: 1.3;" class="anim-from-right reveal delay-2">
+        <div style="font-family: var(--font-mono); font-size: 11px; color: var(--col-muted);
+                    background: rgba(0,0,0,0.3); padding: 8px 16px; border-radius: 8px 8px 0 0;
+                    border: var(--line); border-bottom: none; letter-spacing: 0.1em;">
+          raft_node.py
+        </div>
+        <pre class="code-block" style="border-radius: 0 0 8px 8px;"><code><span class="kw">def</span> <span class="fn">handle_vote_request</span>(self, candidate_id,
+                            candidate_term, last_log_index,
+                            last_log_term):
+    <span class="cm"># Rechazar si el término es antiguo</span>
+    <span class="kw">if</span> candidate_term &lt; self.current_term:
+        <span class="kw">return</span> {<span class="str">"vote_granted"</span>: <span class="num">False</span>}
+
+    <span class="cm"># ¿Ya voté en este término?</span>
+    voted = self.voted_for <span class="kw">in</span> [<span class="num">None</span>, candidate_id]
+
+    <span class="cm"># ¿Log del candidato está actualizado?</span>
+    up_to_date = <span class="fn">is_log_up_to_date</span>(
+        last_log_index, last_log_term)
+
+    <span class="kw">if</span> voted <span class="kw">and</span> up_to_date:
+        self.voted_for = candidate_id
+        <span class="kw">return</span> {<span class="str">"vote_granted"</span>: <span class="num">True</span>}
+
+    <span class="kw">return</span> {<span class="str">"vote_granted"</span>: <span class="num">False</span>}</code></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-footer">
+    <span class="footer-brand">CS · Arquitecturas Avanzadas</span>
+    <div class="footer-dots">
+      <div class="footer-dot"></div>
+      <div class="footer-dot"></div>
+      <div class="footer-dot"></div>
+      <div class="footer-dot active"></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════════
+     JS: Activa todas las animaciones al cargar (modo demo)
+     En producción: usa IntersectionObserver o triggers de teclado
+     ══════════════════════════════════════════════════════════════ -->
+<script>
+
+
+/*
+  PARA PRESENTACIÓN REAL — usa esto para revelar al presionar tecla:
+*/
+  let currentSlide = 0; // Índice del slide actual
+  const slides = document.querySelectorAll('.slide'); // Selecciona todos los slides
+
+
+  // Función para mostrar el slide actual y ocultar los demás
+  // Además, limpia las animaciones reveladas al cambiar de slide
+  function showSlide(index) {
+    slides.forEach((slide, i) => {
+      slide.style.display = (i === index) ? 'flex' : 'none';
+      if (i === index) {
+        // Al mostrar el slide, quitar la clase 'reveal' de sus animaciones
+        const anims = slide.querySelectorAll('[class*="anim-"]');
+        anims.forEach(el => el.classList.remove('reveal'));
+      }
+    });
+  }
+
+  // Inicializa la visibilidad de los slides
+  showSlide(currentSlide);
+
+  // Evento para cambiar de slide al presionar la barra espaciadora o la flecha derecha
+  document.addEventListener('keydown', e => {
+    if (e.key === ' ' || e.key === 'ArrowRight') {
+      currentSlide = (currentSlide + 1) % slides.length; // Incrementa el índice del slide
+      showSlide(currentSlide); // Muestra el siguiente slide
+    }
+  });
+
+  // Evento para revelar animaciones al hacer clic en cualquier parte de la pantalla
+  document.addEventListener('click', () => {
+    const queue = slides[currentSlide].querySelectorAll('[class*="anim-"]');
+    let idx = 0;
+    const revealNext = () => {
+      if (idx < queue.length) {
+        queue[idx++].classList.add('reveal');
+        setTimeout(revealNext, 200);
+      }
+    };
+    revealNext();
+  });
+</script>
+
+</body>
+</html>
